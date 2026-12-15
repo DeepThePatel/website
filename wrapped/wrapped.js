@@ -556,6 +556,7 @@
   function open() {
     if (isOpen) return;
     isOpen = true;
+    if (window.dpTrack) window.dpTrack("wrapped-open", "Taco Bell Wrapped opened");
     var r = floater.querySelector("img").getBoundingClientRect();
     var startRot = rot;
     stopFloat();

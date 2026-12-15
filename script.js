@@ -29,6 +29,22 @@
     return b ? b.getAttribute("href") : "DeepPatel_Resume.pdf";
   }
   function go(href) { window.location.href = href; }
+
+  /* ---------------------------------------------------------- analytics */
+  // GoatCounter event; does nothing if the counter is blocked or hasn't loaded yet
+  function track(name, title) {
+    try {
+      if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: title || name, event: true });
+    } catch (e) {}
+  }
+  window.dpTrack = track;
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a) return;
+    if (a.matches(".side-foot .btn")) track("resume-click", "Resume clicked");
+    else if (a.classList.contains("social")) track("social-" + a.dataset.icon, a.dataset.icon + " link clicked");
+    else if (/^mailto:/.test(a.getAttribute("href"))) track("email-click", "Email link clicked");
+  }, true);
   function ext(url) { window.open(url, "_blank", "noopener"); }
 
   /* ---------------------------------------------------------- themes */
@@ -525,7 +541,7 @@
       var parts = cmd.split(/\s+/);
       var name = parts[0].toLowerCase();
       var arg = parts.slice(1).join(" ");
-      if (Object.prototype.hasOwnProperty.call(COMMANDS, name)) COMMANDS[name](arg);
+      if (Object.prototype.hasOwnProperty.call(COMMANDS, name)) { track("terminal-" + name, "Terminal: " + name); COMMANDS[name](arg); }
       else line("command not found: " + name + " — type 'help'", "err");
       if (name !== "about" && name !== "experience") keepInView();
     };
